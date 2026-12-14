@@ -21,7 +21,9 @@ import com.deonj.booklet.ui.book.BookDetailsScreen
 import com.deonj.booklet.ui.group.GroupScreen
 import com.deonj.booklet.ui.home.HomeScreen
 import com.deonj.booklet.ui.library.LibraryScreen
+import com.deonj.booklet.ui.random.RandomScreen
 import com.deonj.booklet.ui.read.ReadScreen
+import com.deonj.booklet.ui.review.DataReviewScreen
 import com.deonj.booklet.ui.scan.ScanScreen
 import com.deonj.booklet.ui.settings.GoodreadsLoginScreen
 import com.deonj.booklet.ui.settings.SettingsScreen
@@ -138,16 +140,26 @@ fun BookletRoot() {
                 )
             }
             composable<RandomRoute> {
-                PlaceholderScreen(title = "Random", onBack = { navController.popBackStack() })
+                RandomScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenBook = { navController.navigate(BookRoute(it)) },
+                )
             }
             composable<SettingsRoute> {
                 SettingsScreen(
                     onBack = { navController.popBackStack() },
                     onGoodreadsSignIn = { navController.navigate(GoodreadsLoginRoute) },
+                    onDataReview = { navController.navigate(DataReviewRoute) },
                 )
             }
             composable<GoodreadsLoginRoute> {
                 GoodreadsLoginScreen(onDone = { navController.popBackStack() })
+            }
+            composable<DataReviewRoute> {
+                DataReviewScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenBook = { navController.navigate(BookRoute(it)) },
+                )
             }
         }
     }

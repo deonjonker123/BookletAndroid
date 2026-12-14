@@ -71,4 +71,41 @@ interface BookDao {
 
     @Query("SELECT * FROM books WHERE title = :title COLLATE NOCASE AND author = :author COLLATE NOCASE LIMIT 1")
     suspend fun findByTitleAndAuthor(title: String, author: String): BookEntity?
+
+    @Query(
+        "SELECT DISTINCT b.genre FROM books b WHERE " + LIBRARY_ONLY_SQL + " " +
+                "AND b.genre IS NOT NULL AND b.genre != '' ORDER BY b.genre COLLATE NOCASE"
+    )
+    fun observeUnreadGenres(): Flow<List<String>>
+
+    @Query(
+        "SELECT DISTINCT b.author FROM books b WHERE " + LIBRARY_ONLY_SQL + " " +
+                "AND b.author != '' ORDER BY b.author COLLATE NOCASE"
+    )
+    fun observeUnreadAuthors(): Flow<List<String>>
+
+    @Query("SELECT b.* FROM books b JOIN completed_books c ON c.book_id = b.id ORDER BY c.completion_date DESC LIMIT 1")
+    fun observeLastCompletedBook(): Flow<BookEntity?>
+
+    @Query("SELECT b.* FROM books b JOIN completed_books c ON c.book_id = b.id ORDER BY c.completion_date DESC LIMIT 1")
+    suspend fun getLastCompletedBook(): BookEntity?
+
+    @Query(
+        "SELECT b.* FROM books b WHERE " + LIBRARY_ONLY_SQL + " " +
+                "AND (:excludeAuthor IS NULL OR LOWER(b.author) != LOWER(:excludeAuthor)) " +
+                "AND (:excludeGenre IS NULL OR b.genre IS NULL OR LOWER(b.genre) != LOWER(:excludeGenre)) " +
+                "AND (:maxPages IS NULL OR b.page_count < :maxPages) " +
+                "AND (:genre IS NULL OR LOWER(b.genre) = LOWER(:genre)) " +
+                "AND (:author IS NULL OR LOWER(b.author) = LOWER(:author)) " +
+                "AND (:skipId IS NULL OR b.id != :skipId) " +
+                "ORDER BY RANDOM() LIMIT 1"
+    )
+    suspend fun pickRandom(
+        excludeAuthor: String?,
+        excludeGenre: String?,
+        maxPages: Int?,
+        genre: String?,
+        author: String?,
+        skipId: Long?,
+    ): BookEntity?
 }

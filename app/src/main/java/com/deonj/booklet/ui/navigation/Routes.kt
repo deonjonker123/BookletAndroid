@@ -41,6 +41,9 @@ data object SettingsRoute
 data object GoodreadsLoginRoute
 
 @Serializable
+data object DataReviewRoute
+
+@Serializable
 data object AddBookRoute
 
 @Serializable
