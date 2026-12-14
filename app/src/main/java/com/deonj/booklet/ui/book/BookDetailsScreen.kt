@@ -53,6 +53,7 @@ import com.deonj.booklet.ui.format.formatInstantDate
 import com.deonj.booklet.ui.format.localDate
 import com.deonj.booklet.ui.format.seriesLabel
 import com.deonj.booklet.ui.format.today
+import com.deonj.booklet.ui.tbr.TbrPickerSheet
 import com.deonj.booklet.ui.theme.BookletColors
 import com.deonj.booklet.ui.theme.BookletType
 
@@ -60,6 +61,7 @@ private sealed interface BookSheet {
     data object EditBook : BookSheet
     data object Complete : BookSheet
     data object Abandon : BookSheet
+    data object Tbr : BookSheet
     data class EditRead(val read: CompletedReadEntity) : BookSheet
     data class EditDnf(val dnf: AbandonedEntity) : BookSheet
 }
@@ -102,6 +104,7 @@ fun BookDetailsScreen(
                     onRead = viewModel::startReading,
                     onComplete = { sheet = BookSheet.Complete },
                     onAbandon = { sheet = BookSheet.Abandon },
+                    onTbr = { sheet = BookSheet.Tbr },
                     onDelete = { confirmDelete = true },
                 )
                 if (loaded.reads.isNotEmpty()) {
@@ -158,6 +161,30 @@ fun BookDetailsScreen(
                 },
                 onDismiss = { sheet = null },
             )
+            BookSheet.Tbr -> {
+                val lists by viewModel.tbrLists.collectAsStateWithLifecycle()
+                val currentList = loaded.tbrList
+                TbrPickerSheet(
+                    bookTitle = book.title,
+                    lists = lists,
+                    currentListId = currentList?.id,
+                    onPick = {
+                        viewModel.addToTbr(it)
+                        sheet = null
+                    },
+                    onCreate = {
+                        viewModel.createListAndAdd(it)
+                        sheet = null
+                    },
+                    onRemove = currentList?.let { list ->
+                        {
+                            viewModel.removeFromTbr(list.id)
+                            sheet = null
+                        }
+                    },
+                    onDismiss = { sheet = null },
+                )
+            }
             is BookSheet.EditRead -> ReadFormSheet(
                 title = "Edit Read",
                 initial = ReadForm(
@@ -237,6 +264,7 @@ private fun BookOverview(
     onRead: () -> Unit,
     onComplete: () -> Unit,
     onAbandon: () -> Unit,
+    onTbr: () -> Unit,
     onDelete: () -> Unit,
 ) {
     val details = state.details
@@ -268,6 +296,9 @@ private fun BookOverview(
             DetailRow(label = "Pages", value = "${book.pageCount}")
             book.isbn?.let { DetailRow(label = "ISBN", value = it) }
             DetailRow(label = "Status") { StatusBadge(status = details.status) }
+            DetailRow(label = "TBR") {
+                LinkValue(text = state.tbrList?.name ?: "Not on a list", onClick = onTbr)
+            }
             DetailRow(label = "Added", value = formatInstantDate(book.dateAdded))
             if (details.timesRead > 0) DetailRow(label = "Times Read", value = "${details.timesRead}")
             details.latestRating?.let { rating ->
@@ -283,17 +314,20 @@ private fun BookOverview(
                 BookStatus.LIBRARY -> {
                     BookletButton(text = "Edit", onClick = onEdit, style = ButtonStyle.Success, icon = Fa.PencilSquare)
                     BookletButton(text = "Read", onClick = onRead, style = ButtonStyle.Primary, icon = Fa.Book)
+                    BookletButton(text = "TBR", onClick = onTbr, icon = Fa.Bookmark)
                     BookletButton(text = "Delete", onClick = onDelete, style = ButtonStyle.Danger, icon = Fa.TrashO)
                 }
                 BookStatus.READING -> {
                     BookletButton(text = "Complete", onClick = onComplete, style = ButtonStyle.Primary, icon = Fa.Check)
                     BookletButton(text = "Abandon", onClick = onAbandon, style = ButtonStyle.Danger, icon = Fa.Times)
                     BookletButton(text = "Edit", onClick = onEdit, style = ButtonStyle.Success, icon = Fa.PencilSquare)
+                    BookletButton(text = "TBR", onClick = onTbr, icon = Fa.Bookmark)
                     BookletButton(text = "Delete", onClick = onDelete, style = ButtonStyle.Danger, icon = Fa.TrashO)
                 }
                 BookStatus.COMPLETED, BookStatus.ABANDONED -> {
                     BookletButton(text = "Edit", onClick = onEdit, style = ButtonStyle.Success, icon = Fa.PencilSquare)
                     BookletButton(text = "Read Again", onClick = onRead, style = ButtonStyle.Primary, icon = Fa.Book)
+                    BookletButton(text = "TBR", onClick = onTbr, icon = Fa.Bookmark)
                     BookletButton(text = "Delete", onClick = onDelete, style = ButtonStyle.Danger, icon = Fa.TrashO)
                 }
             }

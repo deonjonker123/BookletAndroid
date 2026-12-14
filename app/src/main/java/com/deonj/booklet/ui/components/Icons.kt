@@ -46,6 +46,8 @@ enum class Fa(val glyph: String) {
     EllipsisV("\uf142"),
     CaretDown("\uf0d7"),
     ArrowLeft("\uf060"),
+    Bars("\uf0c9"),
+    Eye("\uf06e"),
 }
 
 @Composable

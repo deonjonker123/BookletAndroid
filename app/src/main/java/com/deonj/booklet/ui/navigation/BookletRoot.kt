@@ -20,6 +20,8 @@ import com.deonj.booklet.ui.home.HomeScreen
 import com.deonj.booklet.ui.library.LibraryScreen
 import com.deonj.booklet.ui.read.ReadScreen
 import com.deonj.booklet.ui.settings.SettingsScreen
+import com.deonj.booklet.ui.tbr.TbrListScreen
+import com.deonj.booklet.ui.tbr.TbrScreen
 import com.deonj.booklet.ui.theme.BookletColors
 
 @Composable
@@ -71,7 +73,16 @@ fun BookletRoot() {
                 )
             }
             composable<TbrRoute> {
-                PlaceholderScreen(title = "TBR", onSettings = { navController.navigate(SettingsRoute) })
+                TbrScreen(
+                    onOpenList = { navController.navigate(TbrListRoute(it)) },
+                    onSettings = { navController.navigate(SettingsRoute) },
+                )
+            }
+            composable<TbrListRoute> {
+                TbrListScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenBook = { navController.navigate(BookRoute(it)) },
+                )
             }
             composable<StatsRoute> {
                 PlaceholderScreen(title = "Statistics", onSettings = { navController.navigate(SettingsRoute) })

@@ -71,6 +71,7 @@ fun BookRow(
     book: BookEntity,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    leading: @Composable RowScope.() -> Unit = {},
     details: @Composable ColumnScope.() -> Unit = {},
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
@@ -89,6 +90,7 @@ fun BookRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            leading()
             CoverImage(url = book.coverUrl, width = 36.dp, height = 54.dp)
             Column(
                 modifier = Modifier.weight(1f),

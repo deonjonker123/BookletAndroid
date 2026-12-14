@@ -22,6 +22,9 @@ data class ReadRoute(val tab: ReadTab = ReadTab.COMPLETED)
 data object TbrRoute
 
 @Serializable
+data class TbrListRoute(val listId: Long)
+
+@Serializable
 data object StatsRoute
 
 @Serializable
