@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="booklet_bg">#FF0D0E0D</color>
+    <color name="booklet_panel">#FF151715</color>
+    <color name="booklet_input">#FF1C1E1B</color>
+    <color name="booklet_border">#FF292B27</color>
+    <color name="booklet_text_primary">#FFF3F1E9</color>
+    <color name="booklet_text_secondary">#FFAAAFA5</color>
+    <color name="booklet_text_muted">#FF686C64</color>
+    <color name="booklet_accent">#FFD4B06A</color>
+    <color name="booklet_widget_bg">#B3151715</color>
+    <color name="booklet_widget_border">#99292B27</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 </resources>

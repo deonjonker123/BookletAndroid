@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -31,9 +32,13 @@ import com.deonj.booklet.ui.stats.StatsScreen
 import com.deonj.booklet.ui.tbr.TbrListScreen
 import com.deonj.booklet.ui.tbr.TbrScreen
 import com.deonj.booklet.ui.theme.BookletColors
+import com.deonj.booklet.widget.WidgetTarget
 
 @Composable
-fun BookletRoot() {
+fun BookletRoot(
+    openTarget: WidgetTarget?,
+    onOpenTargetHandled: () -> Unit,
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
@@ -162,6 +167,16 @@ fun BookletRoot() {
                 )
             }
         }
+    }
+
+    LaunchedEffect(openTarget) {
+        val target = openTarget ?: return@LaunchedEffect
+        when (target) {
+            is WidgetTarget.Book -> navController.navigate(BookRoute(target.bookId))
+            WidgetTarget.Home -> navController.openTab(HomeRoute, restore = true)
+            WidgetTarget.Library -> navController.openTab(LibraryRoute, restore = true)
+        }
+        onOpenTargetHandled()
     }
 }
 

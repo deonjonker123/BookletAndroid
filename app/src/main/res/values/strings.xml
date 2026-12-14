@@ -1,3 +1,12 @@
 <resources>
     <string name="app_name">Booklet</string>
+    <string name="widget_name">Currently Reading</string>
+    <string name="widget_description">The book you\'re reading and how far along you are.</string>
+    <string name="widget_brand">Booklet</string>
+    <string name="widget_label">Currently reading</string>
+    <string name="widget_open">Update Progress</string>
+    <string name="widget_empty">Nothing on the go. Tap to pick something.</string>
+    <string name="widget_sample_title">Your current book</string>
+    <string name="widget_sample_author">by Author · Series #1</string>
+    <string name="widget_sample_pages">120 / 400 · 30%</string>
 </resources>

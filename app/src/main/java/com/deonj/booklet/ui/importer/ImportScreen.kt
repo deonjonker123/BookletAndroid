@@ -18,6 +18,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.deonj.booklet.ui.components.BookletButton
 import com.deonj.booklet.ui.components.BookletCheckbox
 import com.deonj.booklet.ui.components.ButtonStyle
+import com.deonj.booklet.ui.components.ConfirmDialog
 import com.deonj.booklet.ui.components.DetailRow
 import com.deonj.booklet.ui.components.Fa
 import com.deonj.booklet.ui.components.Panel
@@ -32,6 +33,7 @@ fun ImportScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var replaceExisting by rememberSaveable { mutableStateOf(false) }
+    var confirmImport by rememberSaveable { mutableStateOf(false) }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) viewModel.import(uri, replaceExisting)
@@ -50,8 +52,8 @@ fun ImportScreen(
         )
         BookletButton(
             text = "Choose pybooklet.db",
-            onClick = { picker.launch(arrayOf("*/*")) },
-            style = ButtonStyle.Primary,
+            onClick = { confirmImport = true },
+            style = if (replaceExisting) ButtonStyle.Danger else ButtonStyle.Primary,
             icon = Fa.Upload,
             enabled = state !is ImportUiState.Running,
         )
@@ -75,5 +77,23 @@ fun ImportScreen(
                 DetailRow(label = "To review", value = "${s.result.datesToReview}")
             }
         }
+    }
+
+    if (confirmImport) {
+        ConfirmDialog(
+            title = if (replaceExisting) "Replace Everything" else "Import Data",
+            message = if (replaceExisting) {
+                "This wipes every book, read, DNF and TBR list in Booklet and replaces them with the PYBooklet file. Make a backup first if you're not sure. Continue?"
+            } else {
+                "This adds the PYBooklet data on top of what's already in Booklet. Books you already have may show up twice. Continue?"
+            },
+            confirmText = if (replaceExisting) "Wipe & Import" else "Choose File",
+            confirmStyle = if (replaceExisting) ButtonStyle.Danger else ButtonStyle.Primary,
+            onConfirm = {
+                confirmImport = false
+                picker.launch(arrayOf("*/*"))
+            },
+            onDismiss = { confirmImport = false },
+        )
     }
 }
