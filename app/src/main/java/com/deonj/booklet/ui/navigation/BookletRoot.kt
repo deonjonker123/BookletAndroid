@@ -1,0 +1,92 @@
+package com.deonj.booklet.ui.navigation
+
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import com.deonj.booklet.ui.library.LibraryScreen
+import com.deonj.booklet.ui.settings.SettingsScreen
+import com.deonj.booklet.ui.theme.BookletColors
+
+@Composable
+fun BookletRoot() {
+    val navController = rememberNavController()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val destination = backStackEntry?.destination
+    val currentTab = TopLevelTab.entries.firstOrNull { tab ->
+        destination?.hierarchy?.any { it.hasRoute(tab.route::class) } == true
+    }
+
+    Scaffold(
+        containerColor = BookletColors.Bg,
+        contentColor = BookletColors.TextPrimary,
+        bottomBar = {
+            if (currentTab != null) {
+                BookletBottomBar(current = currentTab, onSelect = { navController.switchTab(it) })
+            }
+        },
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = HomeRoute,
+            modifier = Modifier
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding),
+        ) {
+            composable<HomeRoute> {
+                PlaceholderScreen(title = "Home", onSettings = { navController.navigate(SettingsRoute) })
+            }
+            composable<LibraryRoute> {
+                LibraryScreen(
+                    onOpenBook = { navController.navigate(BookRoute(it)) },
+                    onAddBook = { navController.navigate(AddBookRoute) },
+                    onRandom = { navController.navigate(RandomRoute) },
+                    onSettings = { navController.navigate(SettingsRoute) },
+                )
+            }
+            composable<ReadRoute> {
+                PlaceholderScreen(title = "Read", onSettings = { navController.navigate(SettingsRoute) })
+            }
+            composable<TbrRoute> {
+                PlaceholderScreen(title = "TBR", onSettings = { navController.navigate(SettingsRoute) })
+            }
+            composable<StatsRoute> {
+                PlaceholderScreen(title = "Statistics", onSettings = { navController.navigate(SettingsRoute) })
+            }
+            composable<BookRoute> { entry ->
+                val route = entry.toRoute<BookRoute>()
+                PlaceholderScreen(title = "Book #${route.bookId}", onBack = { navController.popBackStack() })
+            }
+            composable<AddBookRoute> {
+                PlaceholderScreen(title = "Add Book", onBack = { navController.popBackStack() })
+            }
+            composable<RandomRoute> {
+                PlaceholderScreen(title = "Random", onBack = { navController.popBackStack() })
+            }
+            composable<SettingsRoute> {
+                SettingsScreen(onBack = { navController.popBackStack() })
+            }
+        }
+    }
+}
+
+private fun NavHostController.switchTab(tab: TopLevelTab) {
+    navigate(tab.route) {
+        popUpTo(graph.findStartDestination().id) {
+            saveState = true
+        }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
