@@ -10,6 +10,13 @@ enum class ReadTab(val label: String) {
 }
 
 @Serializable
+enum class GroupKind(val label: String) {
+    AUTHOR("Author"),
+    SERIES("Series"),
+    GENRE("Genre"),
+}
+
+@Serializable
 data object HomeRoute
 
 @Serializable
@@ -46,13 +53,7 @@ data object RandomRoute
 data class BookRoute(val bookId: Long)
 
 @Serializable
-data class AuthorRoute(val name: String)
-
-@Serializable
-data class SeriesRoute(val name: String)
-
-@Serializable
-data class GenreRoute(val name: String)
+data class GroupRoute(val kind: GroupKind, val name: String, val year: Int? = null)
 
 enum class TopLevelTab(val label: String, val icon: Fa, val route: Any) {
     Home("Home", Fa.Dashboard, HomeRoute),

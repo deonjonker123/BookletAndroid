@@ -6,6 +6,7 @@ import androidx.room.TypeConverters
 import com.deonj.booklet.data.db.dao.BookDao
 import com.deonj.booklet.data.db.dao.ImportDao
 import com.deonj.booklet.data.db.dao.ReadingDao
+import com.deonj.booklet.data.db.dao.StatsDao
 import com.deonj.booklet.data.db.dao.TbrDao
 
 @Database(
@@ -26,4 +27,5 @@ abstract class BookletDatabase : RoomDatabase() {
     abstract fun readingDao(): ReadingDao
     abstract fun tbrDao(): TbrDao
     abstract fun importDao(): ImportDao
+    abstract fun statsDao(): StatsDao
 }

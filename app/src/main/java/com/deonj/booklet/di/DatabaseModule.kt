@@ -6,6 +6,7 @@ import com.deonj.booklet.data.db.BookletDatabase
 import com.deonj.booklet.data.db.dao.BookDao
 import com.deonj.booklet.data.db.dao.ImportDao
 import com.deonj.booklet.data.db.dao.ReadingDao
+import com.deonj.booklet.data.db.dao.StatsDao
 import com.deonj.booklet.data.db.dao.TbrDao
 import dagger.Module
 import dagger.Provides
@@ -27,4 +28,5 @@ object DatabaseModule {
     @Provides fun provideReadingDao(db: BookletDatabase): ReadingDao = db.readingDao()
     @Provides fun provideTbrDao(db: BookletDatabase): TbrDao = db.tbrDao()
     @Provides fun provideImportDao(db: BookletDatabase): ImportDao = db.importDao()
+    @Provides fun provideStatsDao(db: BookletDatabase): StatsDao = db.statsDao()
 }

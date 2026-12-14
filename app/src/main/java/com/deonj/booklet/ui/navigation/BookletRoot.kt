@@ -15,16 +15,17 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.toRoute
 import com.deonj.booklet.ui.addbook.AddBookScreen
 import com.deonj.booklet.ui.addbook.SCANNED_ISBN_KEY
 import com.deonj.booklet.ui.book.BookDetailsScreen
+import com.deonj.booklet.ui.group.GroupScreen
 import com.deonj.booklet.ui.home.HomeScreen
 import com.deonj.booklet.ui.library.LibraryScreen
 import com.deonj.booklet.ui.read.ReadScreen
 import com.deonj.booklet.ui.scan.ScanScreen
 import com.deonj.booklet.ui.settings.GoodreadsLoginScreen
 import com.deonj.booklet.ui.settings.SettingsScreen
+import com.deonj.booklet.ui.stats.StatsScreen
 import com.deonj.booklet.ui.tbr.TbrListScreen
 import com.deonj.booklet.ui.tbr.TbrScreen
 import com.deonj.booklet.ui.theme.BookletColors
@@ -90,24 +91,25 @@ fun BookletRoot() {
                 )
             }
             composable<StatsRoute> {
-                PlaceholderScreen(title = "Statistics", onSettings = { navController.navigate(SettingsRoute) })
+                StatsScreen(
+                    onSettings = { navController.navigate(SettingsRoute) },
+                    onAuthor = { name, year -> navController.navigate(GroupRoute(GroupKind.AUTHOR, name, year)) },
+                    onGenre = { name, year -> navController.navigate(GroupRoute(GroupKind.GENRE, name, year)) },
+                )
             }
             composable<BookRoute> {
                 BookDetailsScreen(
                     onBack = { navController.popBackStack() },
-                    onAuthor = { navController.navigate(AuthorRoute(it)) },
-                    onSeries = { navController.navigate(SeriesRoute(it)) },
-                    onGenre = { navController.navigate(GenreRoute(it)) },
+                    onAuthor = { navController.navigate(GroupRoute(GroupKind.AUTHOR, it)) },
+                    onSeries = { navController.navigate(GroupRoute(GroupKind.SERIES, it)) },
+                    onGenre = { navController.navigate(GroupRoute(GroupKind.GENRE, it)) },
                 )
             }
-            composable<AuthorRoute> { entry ->
-                PlaceholderScreen(title = entry.toRoute<AuthorRoute>().name, onBack = { navController.popBackStack() })
-            }
-            composable<SeriesRoute> { entry ->
-                PlaceholderScreen(title = entry.toRoute<SeriesRoute>().name, onBack = { navController.popBackStack() })
-            }
-            composable<GenreRoute> { entry ->
-                PlaceholderScreen(title = entry.toRoute<GenreRoute>().name, onBack = { navController.popBackStack() })
+            composable<GroupRoute> {
+                GroupScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenBook = { navController.navigate(BookRoute(it)) },
+                )
             }
             composable<AddBookRoute> { entry ->
                 val scannedIsbn by entry.savedStateHandle
