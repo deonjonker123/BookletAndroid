@@ -41,6 +41,8 @@ enum class Fa(val glyph: String) {
     Cog("\uf013"),
     Search("\uf002"),
     Star("\uf005"),
+    StarO("\uf006"),
+    Calendar("\uf073"),
     EllipsisV("\uf142"),
     CaretDown("\uf0d7"),
     ArrowLeft("\uf060"),

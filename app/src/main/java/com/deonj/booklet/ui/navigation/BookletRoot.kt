@@ -15,6 +15,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.deonj.booklet.ui.book.BookDetailsScreen
 import com.deonj.booklet.ui.library.LibraryScreen
 import com.deonj.booklet.ui.settings.SettingsScreen
 import com.deonj.booklet.ui.theme.BookletColors
@@ -64,9 +65,22 @@ fun BookletRoot() {
             composable<StatsRoute> {
                 PlaceholderScreen(title = "Statistics", onSettings = { navController.navigate(SettingsRoute) })
             }
-            composable<BookRoute> { entry ->
-                val route = entry.toRoute<BookRoute>()
-                PlaceholderScreen(title = "Book #${route.bookId}", onBack = { navController.popBackStack() })
+            composable<BookRoute> {
+                BookDetailsScreen(
+                    onBack = { navController.popBackStack() },
+                    onAuthor = { navController.navigate(AuthorRoute(it)) },
+                    onSeries = { navController.navigate(SeriesRoute(it)) },
+                    onGenre = { navController.navigate(GenreRoute(it)) },
+                )
+            }
+            composable<AuthorRoute> { entry ->
+                PlaceholderScreen(title = entry.toRoute<AuthorRoute>().name, onBack = { navController.popBackStack() })
+            }
+            composable<SeriesRoute> { entry ->
+                PlaceholderScreen(title = entry.toRoute<SeriesRoute>().name, onBack = { navController.popBackStack() })
+            }
+            composable<GenreRoute> { entry ->
+                PlaceholderScreen(title = entry.toRoute<GenreRoute>().name, onBack = { navController.popBackStack() })
             }
             composable<AddBookRoute> {
                 PlaceholderScreen(title = "Add Book", onBack = { navController.popBackStack() })

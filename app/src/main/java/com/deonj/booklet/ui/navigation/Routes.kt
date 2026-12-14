@@ -30,6 +30,15 @@ data object RandomRoute
 @Serializable
 data class BookRoute(val bookId: Long)
 
+@Serializable
+data class AuthorRoute(val name: String)
+
+@Serializable
+data class SeriesRoute(val name: String)
+
+@Serializable
+data class GenreRoute(val name: String)
+
 enum class TopLevelTab(val label: String, val icon: Fa, val route: Any) {
     Home("Home", Fa.Dashboard, HomeRoute),
     Library("Library", Fa.Book, LibraryRoute),

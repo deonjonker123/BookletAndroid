@@ -30,6 +30,9 @@ abstract class ReadingDao {
     @Query("SELECT * FROM reading_tracker WHERE book_id = :bookId")
     abstract suspend fun getTracker(bookId: Long): TrackerEntity?
 
+    @Query("SELECT * FROM reading_tracker WHERE book_id = :bookId")
+    abstract fun observeTracker(bookId: Long): Flow<TrackerEntity?>
+
     @Insert
     abstract suspend fun insertTracker(entry: TrackerEntity): Long
 
@@ -50,6 +53,9 @@ abstract class ReadingDao {
     @Query(COMPLETED_SELECT + " WHERE c.book_id = :bookId ORDER BY c.completion_date DESC")
     abstract fun observeReadsForBook(bookId: Long): Flow<List<CompletedReadItem>>
 
+    @Query("SELECT * FROM completed_books WHERE book_id = :bookId ORDER BY completion_date DESC")
+    abstract fun observeCompletedReadEntities(bookId: Long): Flow<List<CompletedReadEntity>>
+
     @Query("SELECT * FROM completed_books WHERE id = :readId")
     abstract suspend fun getCompletedRead(readId: Long): CompletedReadEntity?
 
@@ -67,6 +73,9 @@ abstract class ReadingDao {
 
     @Query("SELECT * FROM abandoned_books WHERE book_id = :bookId")
     abstract suspend fun getAbandoned(bookId: Long): AbandonedEntity?
+
+    @Query("SELECT * FROM abandoned_books WHERE book_id = :bookId")
+    abstract fun observeAbandonedEntry(bookId: Long): Flow<AbandonedEntity?>
 
     @Insert
     abstract suspend fun insertAbandoned(entry: AbandonedEntity): Long
