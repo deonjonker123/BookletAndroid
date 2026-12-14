@@ -1,0 +1,60 @@
+package com.deonj.booklet.data.db.dao
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Update
+import com.deonj.booklet.data.db.BOOK_SEARCH_SQL
+import com.deonj.booklet.data.db.BOOK_STATUS_SQL
+import com.deonj.booklet.data.db.BookEntity
+import com.deonj.booklet.data.db.BookWithStatus
+import com.deonj.booklet.data.db.LIBRARY_ONLY_SQL
+import com.deonj.booklet.data.db.LibrarySort
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface BookDao {
+
+    @Insert
+    suspend fun insert(book: BookEntity): Long
+
+    @Update
+    suspend fun update(book: BookEntity)
+
+    @Query("DELETE FROM books WHERE id = :bookId")
+    suspend fun delete(bookId: Long): Int
+
+    @Query("SELECT * FROM books WHERE id = :bookId")
+    suspend fun getById(bookId: Long): BookEntity?
+
+    @Query(
+        "SELECT b.*, " + BOOK_STATUS_SQL + " AS status, " +
+                "(SELECT COUNT(*) FROM completed_books c WHERE c.book_id = b.id) AS times_read, " +
+                "(SELECT c.rating FROM completed_books c WHERE c.book_id = b.id " +
+                "ORDER BY c.completion_date DESC LIMIT 1) AS latest_rating " +
+                "FROM books b WHERE b.id = :bookId"
+    )
+    fun observeDetails(bookId: Long): Flow<BookWithStatus?>
+
+    @Query(
+        "SELECT b.* FROM books b WHERE " + LIBRARY_ONLY_SQL + " AND " + BOOK_SEARCH_SQL + " " +
+                "ORDER BY " +
+                "CASE WHEN :sort = 'TITLE' THEN b.title END COLLATE NOCASE ASC, " +
+                "CASE WHEN :sort = 'AUTHOR' THEN b.author END COLLATE NOCASE ASC, " +
+                "CASE WHEN :sort = 'PAGES' THEN b.page_count END DESC, " +
+                "b.date_added DESC"
+    )
+    fun observeLibraryRaw(query: String?, sort: String): Flow<List<BookEntity>>
+
+    fun observeLibrary(query: String?, sort: LibrarySort): Flow<List<BookEntity>> =
+        observeLibraryRaw(query?.trim()?.ifBlank { null }, sort.name)
+
+    @Query("SELECT * FROM books WHERE isbn = :isbn LIMIT 1")
+    suspend fun findByIsbn(isbn: String): BookEntity?
+
+    @Query("SELECT * FROM books WHERE goodreads_id = :goodreadsId LIMIT 1")
+    suspend fun findByGoodreadsId(goodreadsId: String): BookEntity?
+
+    @Query("SELECT * FROM books WHERE hardcover_id = :hardcoverId LIMIT 1")
+    suspend fun findByHardcoverId(hardcoverId: String): BookEntity?
+}
