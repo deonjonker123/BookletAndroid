@@ -4,13 +4,19 @@ import com.deonj.booklet.ui.components.Fa
 import kotlinx.serialization.Serializable
 
 @Serializable
+enum class ReadTab(val label: String) {
+    COMPLETED("Completed"),
+    ABANDONED("Abandoned"),
+}
+
+@Serializable
 data object HomeRoute
 
 @Serializable
 data object LibraryRoute
 
 @Serializable
-data object ReadRoute
+data class ReadRoute(val tab: ReadTab = ReadTab.COMPLETED)
 
 @Serializable
 data object TbrRoute
@@ -42,7 +48,7 @@ data class GenreRoute(val name: String)
 enum class TopLevelTab(val label: String, val icon: Fa, val route: Any) {
     Home("Home", Fa.Dashboard, HomeRoute),
     Library("Library", Fa.Book, LibraryRoute),
-    Read("Read", Fa.Check, ReadRoute),
+    Read("Read", Fa.Check, ReadRoute()),
     Tbr("TBR", Fa.Bookmark, TbrRoute),
     Stats("Stats", Fa.BarChart, StatsRoute),
 }

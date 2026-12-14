@@ -47,3 +47,11 @@ data class TbrBookItem(
     @ColumnInfo(name = "list_date_added") val dateAdded: Instant,
     val status: BookStatus,
 )
+
+data class DashboardStats(
+    val total: Int,
+    val unread: Int,
+    val completed: Int,
+    val abandoned: Int,
+    val reading: Int,
+)

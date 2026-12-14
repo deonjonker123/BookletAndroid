@@ -8,6 +8,7 @@ import com.deonj.booklet.data.db.BOOK_SEARCH_SQL
 import com.deonj.booklet.data.db.BOOK_STATUS_SQL
 import com.deonj.booklet.data.db.BookEntity
 import com.deonj.booklet.data.db.BookWithStatus
+import com.deonj.booklet.data.db.DashboardStats
 import com.deonj.booklet.data.db.LIBRARY_ONLY_SQL
 import com.deonj.booklet.data.db.LibrarySort
 import kotlinx.coroutines.flow.Flow
@@ -48,6 +49,16 @@ interface BookDao {
 
     fun observeLibrary(query: String?, sort: LibrarySort): Flow<List<BookEntity>> =
         observeLibraryRaw(query?.trim()?.ifBlank { null }, sort.name)
+
+    @Query(
+        "SELECT " +
+                "(SELECT COUNT(*) FROM books) AS total, " +
+                "(SELECT COUNT(*) FROM books b WHERE " + LIBRARY_ONLY_SQL + ") AS unread, " +
+                "(SELECT COUNT(DISTINCT book_id) FROM completed_books) AS completed, " +
+                "(SELECT COUNT(*) FROM abandoned_books) AS abandoned, " +
+                "(SELECT COUNT(*) FROM reading_tracker) AS reading"
+    )
+    fun observeDashboardStats(): Flow<DashboardStats>
 
     @Query("SELECT * FROM books WHERE isbn = :isbn LIMIT 1")
     suspend fun findByIsbn(isbn: String): BookEntity?

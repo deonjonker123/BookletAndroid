@@ -44,11 +44,16 @@ abstract class ReadingDao {
 
     @Query(
         COMPLETED_SELECT + " WHERE " + BOOK_SEARCH_SQL +
-                " AND (:year IS NULL OR " + LOCAL_COMPLETION_YEAR_SQL + " = :year)" +
-                " AND (:rating IS NULL OR c.rating = :rating)" +
+                " AND c.id = (SELECT c3.id FROM completed_books c3 WHERE c3.book_id = c.book_id" +
+                " AND (:year IS NULL OR CAST(strftime('%Y', c3.completion_date, '+2 hours') AS INTEGER) = :year)" +
+                " AND (:rating IS NULL OR c3.rating = :rating)" +
+                " ORDER BY c3.completion_date DESC, c3.id DESC LIMIT 1)" +
                 " ORDER BY c.completion_date DESC"
     )
     abstract fun observeCompletedReads(query: String?, year: Int?, rating: Int?): Flow<List<CompletedReadItem>>
+
+    @Query("SELECT DISTINCT " + LOCAL_COMPLETION_YEAR_SQL + " AS year FROM completed_books c ORDER BY year DESC")
+    abstract fun observeCompletionYears(): Flow<List<Int>>
 
     @Query(COMPLETED_SELECT + " WHERE c.book_id = :bookId ORDER BY c.completion_date DESC")
     abstract fun observeReadsForBook(bookId: Long): Flow<List<CompletedReadItem>>

@@ -16,7 +16,9 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.deonj.booklet.ui.book.BookDetailsScreen
+import com.deonj.booklet.ui.home.HomeScreen
 import com.deonj.booklet.ui.library.LibraryScreen
+import com.deonj.booklet.ui.read.ReadScreen
 import com.deonj.booklet.ui.settings.SettingsScreen
 import com.deonj.booklet.ui.theme.BookletColors
 
@@ -34,7 +36,7 @@ fun BookletRoot() {
         contentColor = BookletColors.TextPrimary,
         bottomBar = {
             if (currentTab != null) {
-                BookletBottomBar(current = currentTab, onSelect = { navController.switchTab(it) })
+                BookletBottomBar(current = currentTab, onSelect = { navController.openTab(it.route, restore = true) })
             }
         },
     ) { innerPadding ->
@@ -46,7 +48,13 @@ fun BookletRoot() {
                 .consumeWindowInsets(innerPadding),
         ) {
             composable<HomeRoute> {
-                PlaceholderScreen(title = "Home", onSettings = { navController.navigate(SettingsRoute) })
+                HomeScreen(
+                    onOpenBook = { navController.navigate(BookRoute(it)) },
+                    onLibrary = { navController.openTab(LibraryRoute, restore = true) },
+                    onCompleted = { navController.openTab(ReadRoute(ReadTab.COMPLETED), restore = false) },
+                    onAbandoned = { navController.openTab(ReadRoute(ReadTab.ABANDONED), restore = false) },
+                    onSettings = { navController.navigate(SettingsRoute) },
+                )
             }
             composable<LibraryRoute> {
                 LibraryScreen(
@@ -57,7 +65,10 @@ fun BookletRoot() {
                 )
             }
             composable<ReadRoute> {
-                PlaceholderScreen(title = "Read", onSettings = { navController.navigate(SettingsRoute) })
+                ReadScreen(
+                    onOpenBook = { navController.navigate(BookRoute(it)) },
+                    onSettings = { navController.navigate(SettingsRoute) },
+                )
             }
             composable<TbrRoute> {
                 PlaceholderScreen(title = "TBR", onSettings = { navController.navigate(SettingsRoute) })
@@ -95,12 +106,12 @@ fun BookletRoot() {
     }
 }
 
-private fun NavHostController.switchTab(tab: TopLevelTab) {
-    navigate(tab.route) {
+private fun NavHostController.openTab(route: Any, restore: Boolean) {
+    navigate(route) {
         popUpTo(graph.findStartDestination().id) {
             saveState = true
         }
         launchSingleTop = true
-        restoreState = true
+        restoreState = restore
     }
 }
