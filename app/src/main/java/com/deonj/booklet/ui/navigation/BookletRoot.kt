@@ -6,6 +6,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -15,10 +16,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.deonj.booklet.ui.addbook.AddBookScreen
+import com.deonj.booklet.ui.addbook.SCANNED_ISBN_KEY
 import com.deonj.booklet.ui.book.BookDetailsScreen
 import com.deonj.booklet.ui.home.HomeScreen
 import com.deonj.booklet.ui.library.LibraryScreen
 import com.deonj.booklet.ui.read.ReadScreen
+import com.deonj.booklet.ui.scan.ScanScreen
+import com.deonj.booklet.ui.settings.GoodreadsLoginScreen
 import com.deonj.booklet.ui.settings.SettingsScreen
 import com.deonj.booklet.ui.tbr.TbrListScreen
 import com.deonj.booklet.ui.tbr.TbrScreen
@@ -104,14 +109,43 @@ fun BookletRoot() {
             composable<GenreRoute> { entry ->
                 PlaceholderScreen(title = entry.toRoute<GenreRoute>().name, onBack = { navController.popBackStack() })
             }
-            composable<AddBookRoute> {
-                PlaceholderScreen(title = "Add Book", onBack = { navController.popBackStack() })
+            composable<AddBookRoute> { entry ->
+                val scannedIsbn by entry.savedStateHandle
+                    .getStateFlow<String?>(SCANNED_ISBN_KEY, null)
+                    .collectAsStateWithLifecycle()
+                AddBookScreen(
+                    scannedIsbn = scannedIsbn,
+                    onScannedHandled = { entry.savedStateHandle.set<String?>(SCANNED_ISBN_KEY, null) },
+                    onBack = { navController.popBackStack() },
+                    onScan = { navController.navigate(ScanRoute) },
+                    onSaved = { bookId ->
+                        navController.navigate(BookRoute(bookId)) {
+                            popUpTo<AddBookRoute> { inclusive = true }
+                        }
+                    },
+                    onOpenBook = { navController.navigate(BookRoute(it)) },
+                )
+            }
+            composable<ScanRoute> {
+                ScanScreen(
+                    onBack = { navController.popBackStack() },
+                    onScanned = { isbn ->
+                        navController.previousBackStackEntry?.savedStateHandle?.set(SCANNED_ISBN_KEY, isbn)
+                        navController.popBackStack()
+                    },
+                )
             }
             composable<RandomRoute> {
                 PlaceholderScreen(title = "Random", onBack = { navController.popBackStack() })
             }
             composable<SettingsRoute> {
-                SettingsScreen(onBack = { navController.popBackStack() })
+                SettingsScreen(
+                    onBack = { navController.popBackStack() },
+                    onGoodreadsSignIn = { navController.navigate(GoodreadsLoginRoute) },
+                )
+            }
+            composable<GoodreadsLoginRoute> {
+                GoodreadsLoginScreen(onDone = { navController.popBackStack() })
             }
         }
     }

@@ -68,4 +68,7 @@ interface BookDao {
 
     @Query("SELECT * FROM books WHERE hardcover_id = :hardcoverId LIMIT 1")
     suspend fun findByHardcoverId(hardcoverId: String): BookEntity?
+
+    @Query("SELECT * FROM books WHERE title = :title COLLATE NOCASE AND author = :author COLLATE NOCASE LIMIT 1")
+    suspend fun findByTitleAndAuthor(title: String, author: String): BookEntity?
 }

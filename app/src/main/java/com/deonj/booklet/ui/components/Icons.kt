@@ -48,6 +48,11 @@ enum class Fa(val glyph: String) {
     ArrowLeft("\uf060"),
     Bars("\uf0c9"),
     Eye("\uf06e"),
+    Barcode("\uf02a"),
+    Camera("\uf030"),
+    SignIn("\uf090"),
+    SignOut("\uf08b"),
+    Key("\uf084"),
 }
 
 @Composable

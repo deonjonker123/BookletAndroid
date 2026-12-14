@@ -31,7 +31,13 @@ data object StatsRoute
 data object SettingsRoute
 
 @Serializable
+data object GoodreadsLoginRoute
+
+@Serializable
 data object AddBookRoute
+
+@Serializable
+data object ScanRoute
 
 @Serializable
 data object RandomRoute
